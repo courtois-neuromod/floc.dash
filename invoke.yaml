@@ -1,0 +1,66 @@
+# invoke.yaml
+
+source_data_dir: source_data
+output_data_dir: output_data
+
+# Registered-access CNeuroMod data, retrieved by `invoke fetch` (see source_data/CONTENT.md).
+# fetch clones the superdataset into output_dir at `ref` (its own copy: no other checkout is
+# touched), installs the `subdatasets` below and gets only the files listed by
+# analysis/sources.py. Each subdataset is also declared under `datasets:` so that MANIFEST.json
+# records the commit it sat at.
+cneuromod:
+  url: https://github.com/courtois-neuromod/cneuromod.all
+  dir: source_data/cneuromod.all
+  ref: 47f1fdc   # cneuromod.all main on 2026-12-08
+  jobs: 8
+
+datasets:
+  cneuromod_all: {url: https://github.com/courtois-neuromod/cneuromod.all,
+                  output_dir: source_data/cneuromod.all}
+  anat_atlases: {output_dir: source_data/cneuromod.all/anat/atlases}
+  anat_smriprep: {output_dir: source_data/cneuromod.all/anat/smriprep}
+  anat_pycortex: {output_dir: source_data/cneuromod.all/anat/pycortex}
+  floc_rois: {output_dir: source_data/cneuromod.all/floc/rois}
+
+# Public assets: the MNI152NLin2009cAsym 1 mm T1 (TemplateFlow, the group volume background) and
+# fsaverage (nilearn, the group surface and flat map).
+files:
+  template_t1: {output_dir: source_data/nilearn}
+  fsaverage: {output_dir: source_data/nilearn}
+
+# `invoke run`: entries built into site.dir/data (sub-01, sub-02, sub-03 in T1w, group in MNI).
+build:
+  entries: ["01", "02", "03", group]
+  surface_dpi: 160          # montage render (8 x 9 in figure): 1280 x 1440 before cropping
+  flat_height_px: 720       # flat map picture height; width from the flat extent
+  t_floor: 2.0              # |t| below this is stored as 0 (threshold slider minimum)
+
+# The static site (`invoke run-site`, `serve`): site/ sources + brainsprite.js + data/.
+site:
+  src: site
+  dir: output_data/site
+  port: 8000
+  max_bytes: 40000000       # `verify-site` budget for the whole site
+
+manifest_file: source_data/MANIFEST.json
+provenance_file: output_data/PROVENANCE.json
+provenance_hash_max_bytes: 104857600
+
+verify:
+  skip_checks: [task_list]
+  ignore_paths:
+    - ruff.toml
+    - .fetch_failures.json
+    - cndash/*
+    - src/cndash/*
+    - anat/*
+    - floc/*
+    - tpl-*
+    - sub-*
+    - data/*
+    - output_data/site
+    - output_data/site/*
+    # Paths inside cneuromod.all subdatasets named in source_data/CONTENT.md.
+    - anatomicals/*
+    - rois/*
+  max_tracked_bytes: 52428800
