@@ -1,183 +1,115 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CNeuroMod fLoc: category-selective visual areas</title>
-<meta name="description" content="The CNeuroMod fLoc functional localizer: the task, and the subject-specific face, place and body areas of three participants in volume, surface and flat-map views.">
-<link rel="stylesheet" href="css/app.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CNeuroMod fLoc ROIs</title>
+  <meta name="description" content="The face, place and body areas (fLoc ROIs) of three CNeuroMod participants, in volume, surface and flat-map views.">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="nav">
-  <div class="wrap bar">
-    <a class="brand" href="#top">CNeuroMod · <span>fLoc</span></a>
-    <nav class="links" aria-label="Sections">
-      <a href="#task">Task</a>
-      <a href="#analysis">ROIs</a>
-      <a href="#viewer">Viewer</a>
-      <a href="#data">Data</a>
-    </nav>
-  </div>
-</header>
-
-<main id="top">
-<section class="hero wrap">
-  <p class="kicker">Functional localizer</p>
-  <h1>Face, place and body areas,<br>one brain at a time</h1>
-  <p class="lead">Three CNeuroMod participants each watched 12 runs of rapidly flashed faces, places,
-  bodies, words and objects. From these runs, seven category-selective regions were mapped in each
-  participant's own brain. Explore them below in volume, on the cortical surface and on flat maps.</p>
-  <ul class="stats">
-    <li><strong>3</strong><span>participants</span></li>
-    <li><strong>6 × 2</strong><span>sessions × runs each</span></li>
-    <li><strong>5</strong><span>image categories</span></li>
-    <li><strong>7</strong><span>ROIs per participant</span></li>
-  </ul>
-</section>
-
-<section id="task" class="wrap section">
-  <p class="eyebrow">The task</p>
-  <h2>Six-second blocks of one category</h2>
-  <div class="cols">
-    <div>
-      <p>fLoc is a block-design localizer (<a class="textlink" href="https://doi.org/10.1523/JNEUROSCI.4822-14.2015">Stigliani et al., 2015</a>),
-      run here with <a class="textlink" href="https://github.com/NBCLab/pyfLoc">pyfLoc</a>. Each block
-      shows 12 images of one category, each for 0.4 s and about 0.1 s apart. Each run has six blocks of
-      each of the five categories, in random order, plus six baseline blocks with only the fixation dot.</p>
-      <p>Participants fixate a red dot at the centre of the screen and press a button with the right
-      thumb whenever the same image appears twice in a row: a <em>one-back</em> task that keeps
-      attention on the images.</p>
-    </div>
-    <dl class="facts card">
-      <dt>Block</dt><dd>5.96 s · 12 images · 0.4 s each</dd>
-      <dt>Run</dt><dd id="fact-run">231 s (155 volumes, TR 1.49 s)</dd>
-      <dt>Per run</dt><dd>36 blocks: 6 × 5 categories + 6 baseline</dd>
-      <dt>Per participant</dt><dd>6 sessions × 2 runs</dd>
-      <dt>Scanner</dt><dd>3 T Siemens Prisma Fit, multiband 4, 2 mm voxels</dd>
-    </dl>
-  </div>
-  <figure class="card schematic">
-    <figcaption>Block order of the two runs of one session (sub-01, session 1). A dot marks a block with a repeated image.</figcaption>
-    <div id="schematic-runs"></div>
-    <div id="schematic-legend" class="legend"></div>
-  </figure>
-  <figure class="card schematic">
-    <figcaption>One block: 12 images of the same category in 6 s. A repeat of the previous image calls for a button press.</figcaption>
-    <div id="schematic-block"></div>
-  </figure>
-  <div class="table-wrap">
-  <table class="subcats">
-    <caption>Sub-categories of the fLoc image set used in each run of a session</caption>
-    <thead><tr><th>Category</th><th>Run 1</th><th>Run 2</th></tr></thead>
-    <tbody>
-      <tr><td><span class="dot" style="background:#ef4444"></span>Faces</td><td>adult faces</td><td>adult faces</td></tr>
-      <tr><td><span class="dot" style="background:#22c55e"></span>Places</td><td>houses</td><td>corridors</td></tr>
-      <tr><td><span class="dot" style="background:#60a5fa"></span>Bodies</td><td>bodies</td><td>limbs</td></tr>
-      <tr><td><span class="dot" style="background:#a78bfa"></span>Characters</td><td>words</td><td>words</td></tr>
-      <tr><td><span class="dot" style="background:#f59e0b"></span>Objects</td><td>cars</td><td>instruments</td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section id="analysis" class="wrap section">
-  <p class="eyebrow">From runs to regions</p>
-  <h2>Group priors, individual peaks</h2>
-  <ol class="steps">
-    <li><h3>One GLM per participant</h3><p>All 12 runs are fitted together with a nilearn first-level
-      GLM, with and without spatial smoothing, giving t-maps for nine contrasts.</p></li>
-    <li><h3>Group parcels as priors</h3><p>Face, scene and body parcels from the Kanwisher lab
-      (40 people) are warped from CVS to MNI to each participant's T1w space.</p></li>
-    <li><h3>Rank voxels within each parcel</h3><p>Within an enlarged parcel of each ROI, voxels are
-      ranked by their t-score on the matching contrast (faces, places or bodies against the other four categories). The top ones (t &gt; 3.72) are kept, up to
-      a fraction of the parcel's size: 80% for the released ROIs, 30% for the unsmoothed variant.</p></li>
-    <li><h3>Checked by hand on flat maps</h3><p>For each participant, the ROI boundaries were also
-      drawn by hand on pycortex flat maps. Turn on <em>hand-drawn outlines</em> in the flat-map view
-      to see them.</p></li>
-  </ol>
-  <div class="table-wrap">
-  <table class="contrasts">
-    <caption>Contrasts and the ROIs they define</caption>
-    <thead><tr><th>Contrast</th><th>Compares</th><th>ROIs</th></tr></thead>
-    <tbody>
-      <tr><td><code>faces</code></td><td>faces against the other categories</td><td><span class="chip-roi" style="--c:#ef4444">FFA</span> <span class="chip-roi" style="--c:#f59e0b">OFA</span> <span class="chip-roi" style="--c:#facc15">pSTS</span></td></tr>
-      <tr><td><code>places</code></td><td>places against the other categories</td><td><span class="chip-roi" style="--c:#22c55e">PPA</span> <span class="chip-roi" style="--c:#14b8a6">OPA</span> <span class="chip-roi" style="--c:#84cc16">MPA</span></td></tr>
-      <tr><td><code>bodies</code></td><td>bodies against the other categories</td><td><span class="chip-roi" style="--c:#60a5fa">EBA</span></td></tr>
-    </tbody>
-  </table>
-  </div>
-  <p class="muted small-text">The nine contrasts: four in the style of the Kanwisher lab (face, scene and
-  body against objects; objects against rest) and five in the style of the Natural Scenes Dataset
-  (each category against the four others). The ROIs use the NSD-style ones; the viewer shows all five as t-maps.</p>
-</section>
-
-<section id="viewer" class="section viewer-section">
-  <div class="wrap">
-    <p class="eyebrow">Viewer</p>
-    <h2>The ROIs of each participant</h2>
-    <p class="muted">Click an ROI in the list to go to it. Click the brain to select the ROI under the
-    cursor. Drag to move through the slices.</p>
-  </div>
-  <div class="wrap viewer-grid">
-    <div class="viewer-main">
-      <div class="toolbar">
-        <div id="entry-tabs" class="tabs" role="group" aria-label="Participant"></div>
-        <div id="view-tabs" class="tabs" role="group" aria-label="View"></div>
+  <noscript><p class="error">This viewer needs JavaScript.</p></noscript>
+  <div id="app">
+    <header id="header">
+      <h1 id="title">CNeuroMod fLoc ROIs</h1>
+      <div class="view-switch" role="tablist" aria-label="Page">
+        <button type="button" class="btn" role="tab" id="tab-rois" aria-controls="panel-rois" aria-selected="true">ROIs</button>
+        <button type="button" class="btn" role="tab" id="tab-paradigm" aria-controls="panel-paradigm" aria-selected="false" tabindex="-1">Paradigm</button>
       </div>
-      <div id="brain-box" class="brain-box"></div>
-      <p id="readout" class="readout" aria-live="polite"></p>
-      <p id="viewer-status" class="status" role="status"></p>
-    </div>
-    <aside class="viewer-side card">
-      <label class="field">ROI layer
-        <select id="layer"></select>
-      </label>
-      <p id="layer-about" class="muted small-text"></p>
-      <label class="opt"><input type="checkbox" id="fill" checked> Fill ROIs (off: outlines)</label>
-      <p id="hand-row" class="opt-row" hidden><label class="opt"><input type="checkbox" id="hand"> Hand-drawn outlines (pycortex)</label></p>
-      <ul id="roi-list" class="roi-list"></ul>
-      <label class="field">t-map
-        <select id="tmap"></select>
-      </label>
-      <p id="tmap-note" class="muted small-text" hidden>No t-maps in MNI space: the GLM was run in each participant's own space.</p>
-      <div id="tmap-controls" hidden>
-        <label class="field">Threshold |t| ≥ <output id="threshold-value"></output>
-          <input type="range" id="threshold" step="0.1">
-        </label>
-        <div class="colorbar"><span id="colorbar-lo"></span><span id="colorbar" class="bar"></span><span id="colorbar-hi"></span></div>
-        <label class="opt"><input type="checkbox" id="negative"> Show negative t</label>
+      <div id="selectors">
+        <label class="selector">Participant <select id="entry"></select></label>
+        <label class="selector">ROIs <select id="layer"></select></label>
+        <label class="selector">t-map <select id="tmap"></select></label>
       </div>
-    </aside>
+    </header>
+    <div id="viewer-status" class="status" role="status"></div>
+
+    <main id="panel-rois" role="tabpanel" aria-labelledby="tab-rois">
+      <div id="layout">
+        <div id="col-brain">
+          <section class="lane">
+            <div class="lane-header">
+              <h2>Brain</h2>
+              <div id="view-tabs" class="view-switch" role="group" aria-label="View"></div>
+              <span class="hint">Drag to move · click to select the ROI under the cursor</span>
+            </div>
+            <div id="brain-box" class="brain-box"></div>
+            <div id="readout" class="brain-readout" aria-live="polite"></div>
+          </section>
+        </div>
+        <div id="col-controls">
+          <section class="lane">
+            <div class="lane-header">
+              <h2>ROIs</h2>
+              <label class="opt"><input type="checkbox" id="fill" checked> fill</label>
+              <label class="opt" id="hand-row" hidden><input type="checkbox" id="hand"> hand-drawn outlines</label>
+            </div>
+            <p id="layer-about" class="hint"></p>
+            <ul id="roi-list" class="roi-list"></ul>
+          </section>
+          <section class="lane">
+            <div class="lane-header"><h2>t-map</h2></div>
+            <p id="tmap-hint" class="hint">Pick a contrast in the t-map menu to overlay its t-map.</p>
+            <p id="tmap-note" class="hint" hidden>No t-maps in MNI space: the GLM was run in each participant's own space.</p>
+            <div id="tmap-controls" hidden>
+              <label class="field">|t| ≥ <output id="threshold-value"></output>
+                <input type="range" id="threshold" step="0.1">
+              </label>
+              <div class="colorbar"><span id="colorbar-lo"></span><span id="colorbar" class="bar"></span><span id="colorbar-hi"></span></div>
+              <label class="opt"><input type="checkbox" id="negative"> show negative t</label>
+            </div>
+          </section>
+        </div>
+      </div>
+      <section class="lane sources">
+        <div class="lane-header"><h2>Where it comes from</h2></div>
+        <p>The ROIs (FFA, OFA, pSTS, PPA, OPA, MPA, EBA) were defined in each participant's own space from
+        12 fLoc runs: the voxels with the highest t on the faces, places or bodies contrast (each category
+        against the other four), within the matching group parcel of the Kanwisher lab.
+        Released ROIs and warped Kanwisher parcels: <code>anat/atlases</code> (<code>fLocVisionTask</code>,
+        <code>fLocVisionKanwisher</code>). Unsmoothed ROIs and t-maps: <code>floc/rois</code>.
+        V1-V3: retinotopy dataset (<code>retinoVisionNpythy</code>). T1w and meshes:
+        <code>anat/smriprep</code>; flat patches and hand-drawn outlines: <code>anat/pycortex</code>.
+        Group view: MNI152NLin2009cAsym and fsaverage.</p>
+        <p class="hint">St-Laurent M, Pinsard B, Contier O, et al. CNeuroMod-THINGS, a densely-sampled fMRI
+        dataset for visual neuroscience. <cite>Scientific Data</cite> 13, 141 (2026),
+        <a href="https://doi.org/10.1038/s41597-026-06591-y">doi:10.1038/s41597-026-06591-y</a>.
+        Registered access: <a href="https://docs.cneuromod.ca/">docs.cneuromod.ca</a>.</p>
+      </section>
+    </main>
+
+    <main id="panel-paradigm" role="tabpanel" aria-labelledby="tab-paradigm" hidden>
+      <section class="lane">
+        <div class="lane-header"><h2>Paradigm</h2></div>
+        <p>A block-design functional localizer (<a href="https://doi.org/10.1523/JNEUROSCI.4822-14.2015">Stigliani
+        et al., 2015</a>, run with <a href="https://github.com/NBCLab/pyfLoc">pyfLoc</a>). Each block shows
+        12 images of one category for 0.4 s each. Participants fixate a dot and press a button when an image
+        repeats (one-back).</p>
+        <dl class="facts">
+          <dt>Block</dt><dd>5.96 s · 12 images</dd>
+          <dt>Run</dt><dd id="fact-run">231 s (155 volumes, TR 1.49 s)</dd>
+          <dt>Per run</dt><dd>36 blocks: 6 × 5 categories + 6 baseline</dd>
+          <dt>Per participant</dt><dd>6 sessions × 2 runs</dd>
+        </dl>
+        <figure class="schematic">
+          <figcaption class="hint">Block order of the two runs of sub-01, session 1. A dot marks a block with a repeated image.</figcaption>
+          <div id="schematic-runs"></div>
+          <div id="schematic-legend" class="legend"></div>
+        </figure>
+        <table class="subcats">
+          <thead><tr><th>Category</th><th>Run 1</th><th>Run 2</th></tr></thead>
+          <tbody>
+            <tr><td><span class="dot" style="background:#ef4444"></span>faces</td><td>adult faces</td><td>adult faces</td></tr>
+            <tr><td><span class="dot" style="background:#22c55e"></span>places</td><td>houses</td><td>corridors</td></tr>
+            <tr><td><span class="dot" style="background:#60a5fa"></span>bodies</td><td>bodies</td><td>limbs</td></tr>
+            <tr><td><span class="dot" style="background:#a78bfa"></span>characters</td><td>words</td><td>words</td></tr>
+            <tr><td><span class="dot" style="background:#f59e0b"></span>objects</td><td>cars</td><td>instruments</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
   </div>
-</section>
-
-<section id="data" class="wrap section">
-  <p class="eyebrow">Data</p>
-  <h2>Where it comes from</h2>
-  <div class="cards">
-    <div class="card"><h3>ROIs and parcels</h3><p class="small-text">The released ROIs and the warped
-      Kanwisher parcels are in <code>anat/atlases</code> (atlases <code>fLocVisionTask</code> and
-      <code>fLocVisionKanwisher</code>); the unsmoothed ROIs and the t-maps are in <code>floc/rois</code>.
-      V1-V3 come from the retinotopy dataset (<code>retinoVisionNpythy</code>).</p></div>
-    <div class="card"><h3>Anatomy</h3><p class="small-text">Each participant's T1w and cortical
-      meshes are from sMRIPrep (<code>anat/smriprep</code>); flat patches, sulcal depth and the
-      hand-drawn outlines from <code>anat/pycortex</code>. The group view uses
-      MNI152NLin2009cAsym and fsaverage.</p></div>
-    <div class="card"><h3>Cite</h3><p class="small-text">St-Laurent M, Pinsard B, Contier O, et al.
-      CNeuroMod-THINGS, a densely-sampled fMRI dataset for visual neuroscience. <em>Scientific
-      Data</em> 13, 141 (2026). <a class="textlink" href="https://doi.org/10.1038/s41597-026-06591-y">doi:10.1038/s41597-026-06591-y</a></p></div>
-  </div>
-  <p class="muted small-text">CNeuroMod data are shared with registered access: see
-  <a class="textlink" href="https://docs.cneuromod.ca/">docs.cneuromod.ca</a>. This page shows derived
-  maps only; it holds no images of the stimuli.</p>
-</section>
-</main>
-
-<footer class="wrap footer muted small-text">
-  <p>Built from the CNeuroMod fLoc ROIs with brainsprite. Surface and flat pictures are rendered from each participant's own cortical mesh.</p>
-</footer>
-
-<script src="brainsprite.js"></script>
-<script type="module" src="js/main.js"></script>
+  <script src="brainsprite.js"></script>
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>

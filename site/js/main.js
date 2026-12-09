@@ -1,6 +1,7 @@
-// Page wiring: task schematic, entry / view / layer / t-map controls, ROI list, readout.
+// Page wiring: page tabs (ROIs / Paradigm), entry / view / layer / t-map controls, ROI list,
+// readout, and the paradigm schematic.
 import { Viewer } from "./viewer.js";
-import { runsSvg, blockSvg, legend } from "./schematic.js";
+import { runsSvg, legend } from "./schematic.js";
 import { rampCss } from "./colormap.js";
 
 const $ = (sel) => document.querySelector(sel);
@@ -9,7 +10,7 @@ const VIEW_LABELS = { volume: "Volume", surface: "Surface", flat: "Flat map" };
 
 const state = {
   entry: null, base: "", view: "volume", layer: "task", tmap: "", threshold: DEFAULT_THRESHOLD,
-  negative: false, fill: true, hand: false, hidden: new Set(), selected: null,
+  negative: false, fill: true, hand: false, hidden: new Set(), selected: null, page: "rois",
 };
 const entries = new Map(); // id -> Promise<entry.json>
 let index = null;
@@ -54,7 +55,7 @@ function currentLayer() {
 
 function renderControls() {
   const e = state.entry;
-  for (const b of $("#entry-tabs").children) b.setAttribute("aria-pressed", String(b.dataset.id === e.id));
+  $("#entry").value = e.id;
   for (const b of $("#view-tabs").children) b.setAttribute("aria-pressed", String(b.dataset.view === state.view));
   const layerSel = $("#layer");
   layerSel.replaceChildren(...[["", "None"], ...e.layers.map((l) => [l.key, l.label])].map(([k, label]) => {
@@ -72,6 +73,7 @@ function renderControls() {
   $("#tmap-note").hidden = e.tmaps.length !== 0;
   const tm = e.tmaps.find((t) => t.key === state.tmap);
   $("#tmap-controls").hidden = !tm;
+  $("#tmap-hint").hidden = !!tm || e.tmaps.length === 0;
   if (tm) {
     const thr = $("#threshold");
     thr.min = tm.floor;
@@ -143,6 +145,7 @@ function renderRois() {
 
 function updateHash() {
   const p = new URLSearchParams({ entry: state.entry.id, view: state.view, layer: state.layer });
+  if (state.page !== "rois") p.set("page", state.page);
   if (state.tmap) p.set("tmap", state.tmap);
   if (state.selected) p.set("roi", state.selected);
   if (state.hand) p.set("hand", "1");
@@ -153,6 +156,7 @@ async function render({ moveTo = false } = {}) {
   renderControls();
   updateHash();
   $("#viewer-status").textContent = "";
+  if (state.page !== "rois") return; // drawn when its panel is visible (brainsprite needs a width)
   try {
     await viewer.show({ ...state, moveTo });
   } catch (err) {
@@ -172,9 +176,38 @@ async function selectEntry(id) {
   await render({ moveTo: true });
 }
 
+// The ROIs / Paradigm tabs; the viewer is redrawn when its panel comes back, since brainsprite
+// sizes its canvas to a visible parent.
+function showPage(page, focus = false) {
+  state.page = page;
+  for (const tab of document.querySelectorAll("[role=tab]")) {
+    const on = tab.id === `tab-${page}`;
+    tab.setAttribute("aria-selected", String(on));
+    tab.tabIndex = on ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+    if (on && focus) tab.focus();
+  }
+  $("#selectors").hidden = page !== "rois";
+}
+
 function wire() {
+  const pages = ["rois", "paradigm"];
+  pages.forEach((page, i) => {
+    const tab = $(`#tab-${page}`);
+    tab.addEventListener("click", () => {
+      showPage(page);
+      if (state.entry) render();
+    });
+    tab.addEventListener("keydown", (ev) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[ev.key];
+      if (!step) return;
+      showPage(pages[(i + step + pages.length) % pages.length], true);
+      if (state.entry) render();
+    });
+  });
+  $("#entry").addEventListener("change", (ev) => selectEntry(ev.target.value));
   for (const view of ["volume", "surface", "flat"]) {
-    const b = button(VIEW_LABELS[view], { "data-view": view, class: "tab" });
+    const b = button(VIEW_LABELS[view], { "data-view": view, class: "btn" });
     b.addEventListener("click", () => {
       state.view = view;
       render({ moveTo: true });
@@ -214,19 +247,15 @@ async function main() {
   try {
     const task = await fetch("data/task.json").then((r) => r.json());
     $("#schematic-runs").append(runsSvg(task));
-    $("#schematic-block").append(blockSvg("faces"));
     legend($("#schematic-legend"));
     $("#fact-run").textContent = `${task.run_s} s (${task.n_volumes} volumes, TR ${task.tr_s} s)`;
   } catch (err) {
     console.error(err);
   }
   index = await fetch("data/index.json").then((r) => r.json());
-  for (const item of index.entries) {
-    const b = button(item.label, { "data-id": item.id, class: "tab" });
-    b.addEventListener("click", () => selectEntry(item.id));
-    $("#entry-tabs").append(b);
-  }
+  $("#entry").replaceChildren(...index.entries.map((item) => new Option(item.label, item.id)));
   const p = new URLSearchParams(location.hash.slice(1));
+  showPage(p.get("page") === "paradigm" ? "paradigm" : "rois");
   if (["volume", "surface", "flat"].includes(p.get("view"))) state.view = p.get("view");
   if (p.has("layer")) state.layer = p.get("layer");
   if (p.has("tmap")) state.tmap = p.get("tmap");

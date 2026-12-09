@@ -1,10 +1,10 @@
 # floc.dash
 
-A static page about the CNeuroMod *fLoc* functional localizer. It outlines the task, then shows the
-seven category-selective ROIs (FFA, OFA, pSTS, PPA, OPA, MPA, EBA) of sub-01, sub-02 and sub-03 in
+A static page about the CNeuroMod *fLoc* functional localizer, laid out like the CNeuroMod dataset
+players. It shows the seven category-selective ROIs (FFA, OFA, pSTS, PPA, OPA, MPA, EBA) of sub-01, sub-02 and sub-03 in
 three views: volume, cortical surface and flat map. A group entry shows them in MNI space. Built
 with [`airoh`](https://pypi.org/project/airoh/) on the [`invoke`](https://www.pyinvoke.org/) task
-runner. All inputs are registered-access CNeuroMod data.
+runner. All inputs are registered-access CNeuroMod data. A second tab outlines the paradigm.
 
 The viewer uses the brainsprite approach. Each entry has one background picture per view. Every
 layer is a small picture drawn over it: a lossless label sprite per ROI layer set, and a value

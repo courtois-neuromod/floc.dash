@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`floc.dash` builds a static page about the CNeuroMod fLoc localizer: a task outline, and a viewer
-of the subject-specific ROIs (FFA, OFA, pSTS, PPA, OPA, MPA, EBA) in volume, surface and flat-map
+`floc.dash` builds a static page about the CNeuroMod fLoc localizer, in the layout of the dataset
+players (cndash `player.css`: header with selectors, panels): a viewer of the subject-specific ROIs (FFA, OFA, pSTS, PPA, OPA, MPA, EBA) in volume, surface and flat-map
 views. Entries: sub-01, sub-02, sub-03 (T1w) and a group entry (MNI152NLin2009cAsym, fsaverage).
 It is an [`airoh`](https://pypi.org/project/airoh/) project. It reuses the pinned `cndash`
 package (`~/git/cneuromod.dash.code`) for its sprite and surface helpers and its pinned
@@ -39,7 +39,11 @@ remote, not wired into `cneuromod.dash` yet (that needs an `upstream:` and a pag
   `overlap_lost` voxel count is in `entry.json` and shown in the ROI list.
 - ROI crosshair targets: volume, the voxel of the largest blob nearest its centre (ROIs are
   bilateral); surface and flat, cndash's `parcel_centers`.
-- The page uses no stimulus images (licence not checked): the task schematic is drawn from the
+- Page layout follows the dataset players, not a landing page: the ROI viewer with a short
+  "Where it comes from" panel; the paradigm is a small second tab (facts, block order, sub-categories).
+  The full task and ROI method belong to the docs (decided 2026-12-08). A paradigm tab may be added
+  to the other dataset players later.
+- The page uses no stimulus images (licence not checked): the paradigm schematic is drawn from the
   events of sub-01 ses-001.
 - sub-05 is listed in the floc README but was not processed; the page follows the paper (3 subjects).
 
@@ -71,6 +75,6 @@ node --test tests/js/*.test.mjs
 - `analysis/flat.py`: flat layout, rasterizer, SVG outline parser.
 - `analysis/build.py`: one entry (`entry.json`); colours, layer sets and their descriptions.
 - `analysis/task.py`: `data/task.json` for the schematic. `analysis/site.py`: assembly and checks.
-- `site/`: `index.html`, `css/`, `fonts/` (Inter, OFL), `js/{main,viewer,schematic,colormap,compose,outline}.js`.
+- `site/`: `index.html` (tabs ROIs / Paradigm), `css/`, `js/{main,viewer,schematic,colormap,compose,outline}.js`.
   `colormap`, `compose` and `outline` are pure and tested with node.
 - `output_data/site/`: the deployable site (tracked).

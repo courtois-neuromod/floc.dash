@@ -1,4 +1,4 @@
-// The task schematic: the block sequence of two real runs (data/task.json) and one block.
+// The paradigm schematic: the block sequence of two real runs (data/task.json).
 
 export const CATEGORY_COLORS = {
   faces: "#ef4444", places: "#22c55e", bodies: "#60a5fa", characters: "#a78bfa",
@@ -44,31 +44,6 @@ export function runsSvg(task) {
   for (let t = 0; t <= total; t += 30) {
     svg.append(el("line", { x1: x(t), x2: x(t), y1: yAxis, y2: yAxis + 5, class: "sch-axis" }));
     svg.append(el("text", { x: x(t), y: yAxis + 18, class: "sch-tick", "text-anchor": "middle" }, `${t} s`));
-  }
-  return svg;
-}
-
-// One block: 12 images of 0.4 s, 0.1 s apart, one of them repeated (the one-back target).
-export function blockSvg(category = "faces") {
-  const W = 1000;
-  const H = 120;
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", class: "schematic-block",
-    "aria-label": "One block: 12 images of 0.4 s with about 0.1 s between them; a repeated image is a one-back target" });
-  const left = 20;
-  const per = (W - 2 * left) / 12;
-  const size = per * 0.78;
-  for (let i = 0; i < 12; i++) {
-    const x0 = left + i * per;
-    const repeat = i === 7;
-    svg.append(el("rect", { x: x0, y: 14, width: size, height: size * 0.85, rx: 6,
-      fill: CATEGORY_COLORS[category], opacity: repeat ? 1 : 0.55 + 0.04 * (i % 4) }));
-    svg.append(el("circle", { cx: x0 + size / 2, cy: 14 + (size * 0.85) / 2, r: 3.5, fill: "#ff2d2d" }));
-    svg.append(el("text", { x: x0 + size / 2, y: 14 + size * 0.85 + 18, class: "sch-tick", "text-anchor": "middle" },
-      repeat ? "repeat!" : `${(i * 0.5).toFixed(1)} s`));
-    if (repeat) {
-      svg.append(el("path", { d: `M ${x0 - per + size / 2} 10 Q ${x0 - per / 2 + size / 2} -2 ${x0 + size / 2} 10`,
-        fill: "none", stroke: "#e7ecf3", "stroke-width": 1.5 }));
-    }
   }
   return svg;
 }
