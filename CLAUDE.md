@@ -12,9 +12,11 @@ package (`~/git/cneuromod.dash.code`) for its sprite and surface helpers and its
 brainsprite, and does not change cndash. One repo per dataset: retinotopy and langlocalizer get
 their own repos.
 
-**Status (2026-12-08):** first version. All four entries build. Committed locally only: no
-remote, not wired into `cneuromod.dash` yet (that needs an `upstream:` and a page entry in its
-`invoke.yaml`).
+**Status (2026-12-08):** first version. All four entries build. Pushed to
+<https://github.com/courtois-neuromod/floc.dash>. Wired into `cneuromod.dash` and live: its `invoke.yaml`
+has the `floc_dash` upstream (pinned to a commit of this repo) and a `kind: static` player, id
+`floc`, served there under `floc/` from `output_data/site`. A new build reaches the live site only
+after that pin is moved.
 
 ## Decisions
 
@@ -35,6 +37,12 @@ remote, not wired into `cneuromod.dash` yet (that needs an `upstream:` and a pag
   outlines. Rasterized in numpy (`analysis/flat.py`), no renderer and no pycortex dependency.
   Labels take the nearest vertex; values are interpolated barycentrically. The group uses
   nilearn's fsaverage flat patch (no hand-drawn outlines).
+- The flat map opens zoomed on the visual ROIs (decided 2026-12-10): `views.flat.zoom` in
+  `entry.json` is the box around every ROI of every layer set (`flat.zoom_window`, padded by
+  `build.flat_zoom_margin_px`), so it does not move when the layer set changes. The browser crops
+  every flat picture to it (a second brainsprite, `<entry>|flat|zoom`); a thumbnail of the whole
+  map in the top-right corner marks the box and the crosshair, and a click on it (or the "zoom"
+  checkbox, hash `zoom=0`) shows the whole map. Volume and surface are not zoomed.
 - Within a layer set, an overlap goes to the first ROI in `ROIS` order. Each ROI's
   `overlap_lost` voxel count is in `entry.json` and shown in the ROI list.
 - ROI crosshair targets: volume, the voxel of the largest blob nearest its centre (ROIs are
@@ -75,6 +83,6 @@ node --test tests/js/*.test.mjs
 - `analysis/flat.py`: flat layout, rasterizer, SVG outline parser.
 - `analysis/build.py`: one entry (`entry.json`); colours, layer sets and their descriptions.
 - `analysis/task.py`: `data/task.json` for the schematic. `analysis/site.py`: assembly and checks.
-- `site/`: `index.html` (tabs ROIs / Paradigm), `css/`, `js/{main,viewer,schematic,colormap,compose,outline}.js`.
-  `colormap`, `compose` and `outline` are pure and tested with node.
+- `site/`: `index.html` (tabs ROIs / Paradigm), `css/`, `js/{main,viewer,schematic,colormap,compose,outline,zoom}.js`.
+  `colormap`, `compose`, `outline` and `zoom` are pure and tested with node.
 - `output_data/site/`: the deployable site (tracked).

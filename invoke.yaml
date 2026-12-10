@@ -33,6 +33,7 @@ build:
   entries: ["01", "02", "03", group]
   surface_dpi: 160          # montage render (8 x 9 in figure): 1280 x 1440 before cropping
   flat_height_px: 720       # flat map picture height; width from the flat extent
+  flat_zoom_margin_px: 24   # the flat map opens on the box around all ROIs, padded by this
   t_floor: 2.0              # |t| below this is stored as 0 (threshold slider minimum)
 
 # The static site (`invoke run-site`, `serve`): site/ sources + brainsprite.js + data/.

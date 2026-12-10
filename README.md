@@ -54,6 +54,9 @@ node --test tests/js/*.test.mjs
   t-map with a threshold (default 3.72, α = 0.0001), and hand-drawn pycortex outlines on the flat
   map. Clicking an ROI moves the crosshair to it in the current view. Clicking the brain selects
   the ROI under the cursor.
+  The flat map opens zoomed on the box around all the ROIs, with a thumbnail of the whole map in
+  the corner; a click on the thumbnail, or the "zoom on the visual ROIs" checkbox, shows the
+  whole map.
 
 Layer sets of a subject: the released task ROIs (`fLocVisionTask`), the unsmoothed ROIs (ratio
 0.3), the Kanwisher parcels, and V1-V3 from the retinotopy dataset (labelled as such). Group:

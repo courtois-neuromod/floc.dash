@@ -73,6 +73,17 @@ def test_rasterize_two_triangles():
     assert np.allclose(weights.sum(axis=2), 1, atol=1e-5)
 
 
+def test_zoom_window_boxes_every_label():
+    a = np.zeros((20, 30), int)
+    b = np.zeros((20, 30), int)
+    a[5:8, 10:12] = 1
+    b[9, 20] = 3
+    assert flat.zoom_window([a, b], margin=2) == {"x": 8, "y": 3, "w": 15, "h": 9}
+    # kept inside the picture
+    assert flat.zoom_window([a, b], margin=50) == {"x": 0, "y": 0, "w": 30, "h": 20}
+    assert flat.zoom_window([np.zeros((4, 4), int)], margin=2) is None
+
+
 def test_parse_path_and_mapping():
     lines = flat.parse_path("M 10,20 L 30,20 l 0,10 Z m 5 5 c 1 1 2 2 3 3")
     assert np.allclose(lines[0][:4], [[10, 20], [30, 20], [30, 30], [10, 20]])

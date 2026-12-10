@@ -135,6 +135,7 @@ def build_entry(entry, root, out_dir, cfg, template_t1=None, log=print):
         views["flat"]["outlines"] = sorted(lines)
 
     layers = []
+    flats = []
     for key, (label, keys, about) in inp["sets"].items():
         log(f"  {entry}: layer {key}")
         dseg, facts = dsegs[key]
@@ -144,6 +145,7 @@ def build_entry(entry, root, out_dir, cfg, template_t1=None, log=print):
         surf = np.where(sindex > 0, surfmod.face_values(vertex, hemis, "label")[sindex], 0)
         _save_picture_labels(surf, out / f"surf_labels_{key}.png", n)
         flat = fp.labels(vertex)
+        flats.append(flat)
         _save_picture_labels(flat, out / f"flat_labels_{key}.png", n)
         s_centers = parcel_centers(surf, n)
         f_centers = parcel_centers(flat, n)
@@ -157,6 +159,10 @@ def build_entry(entry, root, out_dir, cfg, template_t1=None, log=print):
                                  "surface": f"surf_labels_{key}.png",
                                  "flat": f"flat_labels_{key}.png"},
                        "rois": rois})
+    # the viewer opens the flat map on the occipito-temporal cortex: every ROI of every layer set
+    zoom = flatmod.zoom_window(flats, int(cfg.get("flat_zoom_margin_px", 24)))
+    if zoom is not None:
+        views["flat"]["zoom"] = zoom
 
     tmaps = []
     for contrast, path in inp["tmaps"].items():

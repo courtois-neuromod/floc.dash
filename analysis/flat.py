@@ -264,3 +264,18 @@ def outlines_to_pixels(outlines, svg_size, shape, decimals=1):
     sx, sy = width / svg_size[0], height / svg_size[1]
     return {name: [np.round(line * [sx, sy], decimals).tolist() for line in lines]
             for name, lines in outlines.items()}
+
+
+def zoom_window(pictures, margin):
+    """The part of the flat picture the viewer opens on: the box around every labelled pixel of
+    `pictures` (label pictures of one shape, 0 = none), padded by `margin` pixels and kept
+    inside the picture. {"x", "y", "w", "h"} in pixels (x, y: top-left), or None if no label."""
+    pictures = list(pictures)
+    mask = np.any([np.asarray(p) > 0 for p in pictures], axis=0)
+    if not mask.any():
+        return None
+    height, width = mask.shape
+    rows, cols = np.nonzero(mask)
+    x0, y0 = max(int(cols.min()) - margin, 0), max(int(rows.min()) - margin, 0)
+    x1, y1 = min(int(cols.max()) + 1 + margin, width), min(int(rows.max()) + 1 + margin, height)
+    return {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}

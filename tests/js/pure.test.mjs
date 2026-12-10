@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { hexToRgb, pack, unpack, codeToT, tColor, tLut, roiLut } from "../../site/js/colormap.js";
 import { compose, decodeLabels, decodeCodes } from "../../site/js/compose.js";
 import { toCanvas, panelSize } from "../../site/js/outline.js";
+import { fromWindow, intoWindow, pixelToSlice, sliceToPixel } from "../../site/js/zoom.js";
 
 test("colours pack and unpack", () => {
   assert.deepEqual(hexToRgb("#ef4444"), [239, 68, 68]);
@@ -44,6 +45,19 @@ test("decoders", () => {
 test("outline transform", () => {
   const rect = { x: 10, y: 20, width: 200, height: 100 };
   assert.deepEqual(toCanvas([[50, 25]], rect, 100, 50), [[110, 70]]);
+  // a 100 x 50 window whose top-left pixel is (40, 30)
+  assert.deepEqual(toCanvas([[90, 55]], rect, 100, 50, [40, 30]), [[110, 70]]);
   assert.deepEqual(panelSize("X", { X: 1, Y: 7, Z: 5 }), { w: 7, h: 5 });
   assert.deepEqual(panelSize("Z", { X: 3, Y: 7, Z: 5 }), { w: 3, h: 7 });
+});
+
+test("zoom window: picture pixels <-> window <-> brainsprite slices", () => {
+  const win = { x: 40, y: 30, w: 100, h: 50 };
+  assert.deepEqual(intoWindow([40, 30], win), [0, 0]);
+  assert.deepEqual(intoWindow([139, 79], win), [99, 49]);
+  assert.equal(intoWindow([140, 79], win), null);
+  assert.equal(intoWindow([39, 50], win), null);
+  assert.deepEqual(fromWindow(intoWindow([77, 66], win), win), [77, 66]);
+  assert.deepEqual(pixelToSlice([5, 0], 50), [5, 49]);
+  assert.deepEqual(sliceToPixel(pixelToSlice([5, 12], 50), 50), [5, 12]);
 });
